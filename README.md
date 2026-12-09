@@ -19,9 +19,20 @@ intentionally not versioned here (see `docs/environment-workflow.md`, §1).
 
 ## Stack
 
-- WordPress + WooCommerce + Elementor (free) + Hello Elementor theme
+- WordPress + WooCommerce + Hello Elementor theme
 - Yoast SEO (free) for meta descriptions / sitemap / Open Graph
 - WooCommerce PayPal Payments (official, sandbox mode) for Problem 1
+
+**Note on Elementor:** the Hello Elementor theme was originally paired with
+the Elementor page-builder plugin, expecting to use it for layout. In
+practice, WooCommerce's native templates plus the child theme covered every
+page needed (shop, product, cart, checkout) with no custom page-builder
+content — confirmed by checking which content actually had
+`_elementor_edit_mode` set (only Elementor's own internal "Default Kit", no
+real page). The plugin was removed to avoid carrying an unused dependency;
+Hello Elementor itself has no hard dependency on it and works as a normal
+theme on its own, so the "install a theme + child theme" requirement is
+unaffected.
 
 ## Local setup
 
