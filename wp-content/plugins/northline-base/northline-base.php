@@ -15,3 +15,4 @@ define( 'NORTHLINE_BASE_DIR', plugin_dir_path( __FILE__ ) );
 require_once NORTHLINE_BASE_DIR . 'includes/setup.php';
 require_once NORTHLINE_BASE_DIR . 'includes/accessibility.php';
 require_once NORTHLINE_BASE_DIR . 'includes/seo.php';
+require_once NORTHLINE_BASE_DIR . 'includes/analytics.php';
