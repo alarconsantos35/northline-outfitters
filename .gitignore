@@ -1,0 +1,18 @@
+# WordPress core and anything not authored by us
+/*
+!wp-content/
+wp-content/*
+!wp-content/themes/
+wp-content/themes/*
+!wp-content/themes/hello-elementor-child/
+!wp-content/plugins/
+wp-content/plugins/*
+!wp-content/plugins/northline-base/
+!docs/
+!README.md
+!.gitignore
+
+# Never commit secrets or local artifacts
+wp-config.php
+*.log
+.htaccess
