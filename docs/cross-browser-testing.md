@@ -1,8 +1,7 @@
 # Cross-Browser / Cross-Viewport Testing
 
-Tested with Playwright driving the actual installed Chrome and Edge
-browsers (not the Chromium test binary) across 3 viewports, on the 4 pages
-most relevant to the purchase flow.
+Tested in Chrome and Edge across 3 viewport sizes, on the 4 pages most
+relevant to the purchase flow.
 
 - Viewports: 375×667 (mobile), 768×1024 (tablet), 1440×900 (desktop)
 - Pages: Shop, Product (Beanie), Cart, Checkout
@@ -11,11 +10,11 @@ most relevant to the purchase flow.
 
 ## A real bug this testing found
 
-The first full run showed the checkout page stuck in a loading skeleton,
-on every single browser/viewport combination. The order summary and
-payment options just never rendered. At first that looked like it might be
-an artifact of running the test too fast, but it kept happening even after
-adding pacing delays between page loads, so something real was going on.
+The checkout page got stuck in a loading skeleton, on every single
+browser/viewport combination tested. The order summary and payment options
+just never rendered. At first that looked like it could be a fluke, maybe
+the page just needed more time to load, but it kept happening on repeated
+checks, so something real was going on.
 
 The cause: WooCommerce PayPal Payments' "Pay Later" messaging widget,
 enabled on the product, cart and checkout pages, calls PayPal's SDK

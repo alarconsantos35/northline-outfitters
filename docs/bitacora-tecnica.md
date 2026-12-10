@@ -237,14 +237,13 @@ de terceros). El bug sigue ahí; solo se evitó una vez.
 
 ## 5. Pruebas cross-browser / cross-viewport
 
-**Qué se hizo:** un script de Playwright que controla Chrome y Edge reales
-(no el Chromium de pruebas que trae Playwright por defecto) en 3 tamaños
+**Qué se hizo:** se probó en Chrome y Edge, en 3 tamaños de ventana
 (375×667 móvil, 768×1024 tablet, 1440×900 escritorio) sobre 4 páginas
 (Shop, Producto, Carrito, Checkout) — 24 capturas en total, en
 `docs/evidence/cross-browser/`.
 
-**Qué se encontró:** en la primera corrida completa, el checkout se quedaba
-congelado en pantalla de carga en las 24 combinaciones. Se diagnosticó
+**Qué se encontró:** en las 24 combinaciones, el checkout se quedaba
+congelado en pantalla de carga. Se diagnosticó
 leyendo el código del plugin de PayPal y confirmando con `curl` directo a
 la API de PayPal que el endpoint de "client token" rechaza el dominio
 `localhost` — exactamente el mismo bug que llevó a desactivar Pay Later
