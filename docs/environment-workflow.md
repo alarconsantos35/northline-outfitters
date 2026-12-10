@@ -93,9 +93,10 @@ Individual changes branch off `staging` and come back through a PR.
       live credentials capture correctly end to end. Sandbox behavior
       doesn't always match live behavior exactly, something we ran into
       firsthand tracing a sandbox-only capture bug during this project.
-- [ ] Confirm transactional emails actually send. Local dev has no mail
-      server configured, so this needs a real SMTP or transactional-email
-      service checked on staging or production before launch.
+- [ ] Swap the Mailtrap sandbox SMTP (used locally so order emails could be
+      verified without risking a real send) for a real transactional-email
+      service in WP Mail SMTP before launch. Mailtrap catches mail for
+      testing; it never actually reaches a customer's inbox.
 - [ ] Turn on page caching and a CDN before go-live. Lighthouse Performance
       sat at 78/100 on unoptimized local dev, and most of that gap is
       caching and font-hosting, not the code itself.

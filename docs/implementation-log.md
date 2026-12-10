@@ -25,6 +25,8 @@ live site and must be reproducible (and are, via `wp option update`).
 | Created physical `robots.txt` | `wp-content/../robots.txt` (web root) pointing to `sitemap_index.xml` | WordPress's virtual robots.txt was returning a 404. Problem 2. |
 | Removed Elementor (page-builder) plugin | `wp plugin delete elementor` | Confirmed via `_elementor_edit_mode` that no page actually used it — unjustified plugin. Problem 3 (reuse/minimal base) and the brief's "unjustified plugins lower your score" rule. |
 | Removed unused default WP plugins/themes (Akismet, Hello, Twenty Twenty-Three/Four/Five, Ipsum, WordPress Importer) | `wp plugin delete` / `wp theme delete` | Same reasoning: keep the delivered site free of anything not actually in use. |
+| Changed `admin_email` and WooCommerce's notification from-address off the developer's personal address | `wp option update admin_email ...` | WooCommerce's admin order notifications default to the site's `admin_email`; it was pointing at a personal inbox instead of a generic store address. |
+| Installed WP Mail SMTP, connected to a free Mailtrap sandbox inbox | `wp plugin install wp-mail-smtp --activate`; SMTP credentials entered via `WPMailSMTP\Options::init()->set()` | Problem 1 asks to validate the full purchase flow; without outgoing mail, the order-confirmation email could never actually be shown as working. Mailtrap catches the email for inspection without risking a send to a real address — confirmed working by placing a test order and watching WP Mail SMTP's own error banner clear. |
 
 ### A one-time fix that lives nowhere in the repo: the PayPal connection bug
 
