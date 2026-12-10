@@ -54,10 +54,10 @@ reconnected from scratch.
 
 ## 2. Child theme — `wp-content/themes/hello-elementor-child/`
 
-The **only** place visual/CSS/markup customizations live. Never touches the
-parent theme (`hello-elementor`), satisfying the brief's rule: *"Do not
-modify WordPress core or the parent theme. All customization goes into a
-child theme or a site-specific plugin."*
+This is the only place any visual, CSS or markup customization lives. It
+never touches the parent theme (`hello-elementor`), which is exactly what
+the brief asks for: "do not modify WordPress core or the parent theme, all
+customization goes into a child theme or a site-specific plugin."
 
 ### `functions.php`
 
@@ -79,16 +79,17 @@ add_action( 'wp_enqueue_scripts', function () {
 } );
 ```
 
-- **What it does**: retargets the "skip to content" link from a broken
-  `#content` anchor to the real `#main` landmark, via the parent theme's own
-  filter hook (`hello_elementor_skip_link_url`) — found by reading the
-  parent theme's `header.php`. No parent-theme file was edited.
-- **Second block**: standard WordPress pattern to actually load this child
-  theme's `style.css` on the front end (child themes don't auto-enqueue
-  their stylesheet beyond the `<style>` header).
-- **Satisfies**: Problem 2 (accessibility — the skip-link previously went
-  nowhere for keyboard/screen-reader users; confirmed fixed, Lighthouse
-  accessibility 94→100).
+The first block retargets the "skip to content" link from a broken
+`#content` anchor to the real `#main` landmark. It uses the parent theme's
+own filter hook, `hello_elementor_skip_link_url`, found by reading the
+parent theme's `header.php`, so nothing in the parent theme itself got
+touched. The second block is just the standard WordPress pattern needed to
+actually load this child theme's `style.css` on the front end, since child
+themes don't auto-enqueue their stylesheet beyond the `<style>` header.
+
+This is Problem 2's accessibility fix for the skip-link, which previously
+went nowhere for keyboard and screen-reader users. Lighthouse accessibility
+went from 94 to 100 once this and the contrast fix below were both in.
 
 ### `style.css`
 
@@ -121,24 +122,26 @@ Description: Child theme for Northline Outfitters customizations.
 }
 ```
 
-- **What it does**: overrides WooCommerce's own price/sale-badge color
-  (`#958e09`, 3.41:1 contrast) with `#6b6600` (~6:1 contrast), and makes the
-  struck-through original price fully opaque and legible instead of
-  low-contrast/faded. The selectors deliberately match WooCommerce's own
-  compound selectors (`ul.products li.product .price`, etc.) — an earlier,
-  simpler override (`.price { color: #6b6600 }`) was silently overridden by
-  WooCommerce's higher-specificity CSS, so the fix had to match or exceed it.
-- **Satisfies**: Problem 2 (the specific accessibility complaint: "unusable
-  with a screen reader" plus a failing WCAG contrast check).
+This overrides WooCommerce's own price and sale-badge color, `#958e09` at
+3.41:1 contrast, with `#6b6600` at roughly 6:1, and makes the struck-through
+original price fully opaque instead of faded and hard to read. The
+selectors here deliberately match WooCommerce's own compound selectors
+(`ul.products li.product .price`, and so on). A simpler first attempt,
+just `.price { color: #6b6600 }`, got silently overridden by WooCommerce's
+own higher-specificity CSS, so the fix had to match or beat it.
+
+This is the other half of Problem 2's accessibility work: the specific
+complaint was that the site was "unusable with a screen reader," and this
+price/badge text was one of the concrete WCAG contrast failures behind it.
 
 ---
 
 ## 3. Site-specific plugin — `wp-content/plugins/northline-base/`
 
-Holds everything reusable that is **not** visual (so it is theme-agnostic
-and portable to the 3 future client sites — Problem 3). Split from the
-theme specifically so a future client choosing a different theme doesn't
-lose this logic.
+This holds everything reusable that isn't visual, which is what makes it
+theme-agnostic and portable to the 3 future client sites in Problem 3. It's
+split from the theme on purpose: if a future client picks a different
+theme, none of this logic goes with it.
 
 ### `northline-base.php` (loader)
 
@@ -156,8 +159,8 @@ require_once NORTHLINE_BASE_DIR . 'includes/accessibility.php';
 require_once NORTHLINE_BASE_DIR . 'includes/seo.php';
 require_once NORTHLINE_BASE_DIR . 'includes/analytics.php';
 ```
-Just the plugin header and file loader — keeps each concern in its own file
-instead of one monolithic plugin file.
+Just the plugin header and file loader. Keeps each concern in its own file
+rather than one big plugin file with everything mixed together.
 
 ### `includes/setup.php`
 
@@ -168,11 +171,11 @@ add_action( 'after_setup_theme', function () {
 	add_theme_support( 'woocommerce' );
 } );
 ```
-- **What it does**: declares the baseline WordPress/WooCommerce theme
-  support every client store built from this base needs, regardless of
-  which theme is active.
-- **Satisfies**: Problem 3 (reusable base — this is boilerplate every new
-  site would otherwise have to re-declare from scratch).
+Declares the baseline WordPress/WooCommerce theme support that every
+client store built from this base needs, no matter which theme ends up
+active. Without this, each new site would have to re-declare the same
+three lines from scratch — exactly the kind of repeated setup Problem 3 is
+meant to eliminate.
 
 ### `includes/accessibility.php`
 
@@ -184,12 +187,11 @@ add_filter( 'wp_get_attachment_image_attributes', function ( $attr, $attachment 
 	return $attr;
 }, 10, 2 );
 ```
-- **What it does**: if any image is uploaded without alt text, it falls
-  back to the attachment's title instead of shipping with no alt text at
-  all.
-- **Satisfies**: Problem 2 (accessibility baseline) and Problem 3 (it is a
-  safety net that protects every future site built on this base, not just
-  this one).
+If an image gets uploaded without alt text, this falls back to the
+attachment's title instead of shipping with nothing at all. It covers
+Problem 2's accessibility baseline directly, and because it lives in the
+plugin rather than the theme, it's a safety net for every future site
+built on this base too, not just this one.
 
 ### `includes/seo.php`
 
@@ -208,12 +210,12 @@ add_action( 'wp_head', function () {
 	}
 } );
 ```
-- **What it does**: a bare-minimum fallback meta description for any page
-  that doesn't have one, guarded so it never fires if Yoast SEO (or any
-  plugin defining `WPSEO_VERSION`) is active and already outputting its own
-  tag — avoids duplicate `<meta name="description">` tags.
-- **Satisfies**: Problem 2 (SEO) and Problem 3 (portable — a future site
-  without Yoast installed still gets a usable description).
+A bare-minimum fallback meta description for any page that doesn't have
+one. It's guarded to never fire if Yoast SEO, or any plugin defining
+`WPSEO_VERSION`, is active and already outputting its own tag, so there's
+no risk of a duplicate `<meta name="description">`. Covers the SEO part of
+Problem 2, and it's portable enough that a future site without Yoast
+installed still ends up with something usable.
 
 ### `includes/analytics.php`
 
@@ -232,12 +234,11 @@ add_action( 'wp_head', function () {
 	<?php
 }, 1 );
 ```
-- **What it does**: injects the GA4 `gtag.js` snippet directly in
-  `wp_head`, on every front-end page, excluding the logged-in
-  administrator's own visits (so the site owner's clicks don't pollute the
-  analytics data). The Measurement ID is public by design (meant to sit in
-  page source) — not a secret, so no conflict with the "no credentials" rule.
-- **Satisfies**: Problem 2 ("set up analytics with your own free account").
+Injects the GA4 `gtag.js` snippet directly into `wp_head` on every
+front-end page, with the logged-in administrator's own visits excluded so
+the site owner's own clicks don't pollute the data. The Measurement ID is
+public by design, meant to sit in the page source, so there's no conflict
+with the "no credentials" rule. This is the analytics half of Problem 2.
 
 ---
 
@@ -265,34 +266,34 @@ wp-config.php
 *.log
 .htaccess
 ```
-- **What it does**: tracks *only* the two things we authored
-  (`hello-elementor-child`, `northline-base`) plus docs — WordPress core,
-  the parent theme, and every third-party plugin are excluded, since they
-  are installed from official sources, not our code.
-- **Satisfies**: the brief's "public Git repository with your child theme
-  and any site-specific code" deliverable, and "no credentials... in the
-  repository" (wp-config.php is explicitly excluded).
+This tracks only the two things we actually authored,
+`hello-elementor-child` and `northline-base`, plus the docs folder.
+WordPress core, the parent theme and every third-party plugin are excluded,
+since they're installed from official sources and aren't our code. This is
+what satisfies the "public Git repository with your child theme and any
+site-specific code" deliverable, and `wp-config.php` being explicitly
+excluded is what keeps credentials out of the repository.
 
 ### `docs/environment-workflow.md`
 
-Documents: what is portable vs. environment-specific, the
-local → staging → production branching strategy, the go-live checklist, and
-how to reuse the base on the 3 future client sites.
-- **Satisfies**: Problem 3's second task — *"define the local to staging to
-  production workflow the team will follow."*
+Covers what's portable versus environment-specific, the local → staging →
+production branching strategy, the go-live checklist, and how to reuse the
+base on the 3 future client sites. This is Problem 3's second task:
+defining the workflow the team will follow between environments.
 
 ### `docs/cross-browser-testing.md`
 
-Documents the 24-screenshot test matrix (2 browsers × 3 viewports × 4 pages)
-and the Pay-Later-blocks-checkout bug found and fixed during that testing.
-- **Satisfies**: the brief's rule — *"Visual work must work in 2 browsers
-  and 3 viewports: laptop, tablet and mobile."*
+Documents the 24-screenshot test matrix (2 browsers × 3 viewports × 4
+pages) and the Pay-Later-blocks-checkout bug that testing turned up. This
+is where the brief's "2 browsers and 3 viewports: laptop, tablet and
+mobile" requirement gets satisfied.
 
 ### `docs/evidence/cross-browser/*.png`
 
-24 screenshots: `{chrome,edge}_{mobile,tablet,desktop}_{shop,product,cart,checkout}.png`.
-- **Satisfies**: "Evidence: Screenshots, as you would attach them to a
-  ticket."
+24 screenshots, named
+`{chrome,edge}_{mobile,tablet,desktop}_{shop,product,cart,checkout}.png`.
+This is the actual evidence behind the claim above, screenshots the way
+you'd attach them to a support ticket.
 
 ---
 
