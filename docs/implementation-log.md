@@ -26,6 +26,30 @@ live site and must be reproducible (and are, via `wp option update`).
 | Removed Elementor (page-builder) plugin | `wp plugin delete elementor` | Confirmed via `_elementor_edit_mode` that no page actually used it — unjustified plugin. Problem 3 (reuse/minimal base) and the brief's "unjustified plugins lower your score" rule. |
 | Removed unused default WP plugins/themes (Akismet, Hello, Twenty Twenty-Three/Four/Five, Ipsum, WordPress Importer) | `wp plugin delete` / `wp theme delete` | Same reasoning: keep the delivered site free of anything not actually in use. |
 
+### A one-time fix that lives nowhere in the repo: the PayPal connection bug
+
+Connecting the sandbox business account through the normal "Connect" button
+in wp-admin failed with a generic error. Reading the plugin's own REST
+endpoint (`AuthenticationRestEndpoint.php`) showed it hardcodes
+`minLength`/`maxLength: 80` on the Client ID field, but the real sandbox
+Client ID is 82 characters. That's a bug in the plugin itself, not in
+anything we built, so it was never going to get fixed by editing our code.
+
+The workaround: a disposable script, run once via `wp-cli eval-file`, that
+registers a temporary `rest_endpoints` filter raising that length limit,
+then calls `rest_do_request()` directly to send the same connection request
+the "Connect" button sends. Once PayPal responds and WooCommerce stores the
+merchant ID and tokens in its own settings, the connection is made and the
+script is never needed again.
+
+This intentionally isn't in the child theme or `northline-base`, because
+it isn't a permanent part of the site. It's closer to a one-off migration
+script than a feature: it exists to get past a bug in a third-party
+plugin's connection handshake, once, without patching that plugin's files.
+The underlying bug is still present in the plugin itself; it just never
+needs to be worked around again unless the account gets disconnected and
+reconnected from scratch.
+
 ---
 
 ## 2. Child theme — `wp-content/themes/hello-elementor-child/`
