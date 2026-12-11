@@ -297,6 +297,37 @@ mobile" requirement gets satisfied.
 This is the actual evidence behind the claim above, screenshots the way
 you'd attach them to a support ticket.
 
+### A second skip-link bug, found by Lighthouse, that the original fix missed
+
+Running Lighthouse (`docs/evidence/lighthouse/`) as part of the Problem 2
+audit turned up "Skip links are not focusable" on Cart, scoring it 98/100
+on accessibility instead of 100. The real cause: Cart and Checkout render
+through a block template whose main landmark is `id="content"`, not
+`id="main"` like every other page. The original skip-link fix always
+pointed at `#main`, so on these two pages specifically — the pages a
+screen-reader user is most likely to be on right before paying — the link
+had no target at all. Fixed by branching the filter on `is_cart() ||
+is_checkout()`. Confirmed with Lighthouse: Cart accessibility 98 → 100.
+Full write-up and the rest of the prioritized findings in
+`docs/accessibility-seo-audit.md`.
+
+### Confirming order emails actually arrive (not just "configured")
+
+Orders #63 and #69 (see the table below) both logged "Email ... failed to
+send: Could not instantiate mail function" in their order notes, which is
+WordPress's own error for falling back to PHP's native, unconfigured
+`mail()` — meaning WP Mail SMTP wasn't actually intercepting at those
+specific moments, despite being installed and configured. Rather than
+leave that unresolved, WP Mail SMTP's own "Send a Test Email" tool
+(Tools → Email Test) was used to re-check delivery in the same (real,
+web-request) context those orders ran in. It arrived in the Mailtrap
+sandbox inbox within seconds
+(`docs/evidence/email/mailtrap-smtp-test-delivered.jpg`), confirming
+SMTP delivery works now. The two earlier failures are no longer
+reproducible; they most likely predate the SMTP settings being fully
+saved. Re-verifying this on a real order, not just a test email, is on
+the go-live checklist.
+
 ---
 
 ## 5. Quick file-to-requirement map
@@ -306,9 +337,10 @@ you'd attach them to a support ticket.
 | Child theme, no parent-theme edits | `wp-content/themes/hello-elementor-child/` (functions.php, style.css) |
 | Site-specific code / plugin baseline | `wp-content/plugins/northline-base/` |
 | Payment gateway, sandbox, test mode | PayPal Payments plugin + WooCommerce settings (DB, not a file) |
-| Full purchase flow incl. failure paths | Orders #69 (Processing) and #70 (Pending payment) — live-tested, not code |
+| Full purchase flow incl. failure paths | Orders #69 (Processing), #70 (Pending payment, abandoned), #63 (Failed, real PayPal error) — `docs/evidence/orders/` |
 | Go-live checklist | `docs/environment-workflow.md` |
-| Accessibility fixes | `style.css` (contrast), `functions.php` (skip-link), `accessibility.php` (alt text) |
+| Accessibility fixes | `style.css` (contrast), `functions.php` (skip-link, both templates), `accessibility.php` (alt text) |
+| Accessibility/SEO audit + prioritized findings | `docs/accessibility-seo-audit.md` + `docs/evidence/lighthouse/` |
 | SEO | Yoast SEO (plugin) + `seo.php` (fallback) + physical `robots.txt` |
 | Analytics | `analytics.php` |
 | Reusable base for 3 future sites | `northline-base/` plugin + child theme, both portable as-is |
