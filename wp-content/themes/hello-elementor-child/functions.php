@@ -1,7 +1,13 @@
 <?php
-// The theme's skip link points to #content, but the main landmark it renders
-// uses id="main" — the link went nowhere for keyboard/screen-reader users.
+// The theme's skip link points to #content, but the classic-template main
+// landmark uses id="main" — the link went nowhere for keyboard/screen-reader
+// users. Cart and Checkout render through a block template whose own main
+// landmark keeps id="content" instead, so the target has to follow suit
+// there or the same bug comes back on exactly those two pages.
 add_filter( 'hello_elementor_skip_link_url', function () {
+	if ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() ) ) {
+		return '#content';
+	}
 	return '#main';
 } );
 
