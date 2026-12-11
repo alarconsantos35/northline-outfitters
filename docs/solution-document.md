@@ -85,15 +85,15 @@ there without a reason.
 
 ### Clarification Questions
 
-1. Which countries does Northline actually ship to and bill in — does the
-   payment setup need to support anything beyond US domestic transactions?
-2. Who should receive the "Failed order" and "Pending payment" admin
-   notifications in production, and is any manual follow-up with the
-   customer expected for either, or does WooCommerce's automatic handling
-   cover it?
-3. Is there a minimum order value or any categories of product (e.g.
-   final-sale items) that should bypass the standard refund/cancellation
-   flow?
+1. Does Northline ship and bill outside the US? I only tested domestic
+   transactions, so if there's cross-border business the payment setup
+   might need more than what's configured now.
+2. Who gets the "Failed order" and "Pending payment" emails once this goes
+   live, and does someone follow up with the customer manually, or is
+   WooCommerce's own handling considered enough?
+3. Are there products that shouldn't go through the normal
+   refund/cancellation flow — final-sale items, for example — or a minimum
+   order value where the rules change?
 
 ### Blocker Handling
 
@@ -119,13 +119,13 @@ is on their account, not something we can do for them.
 
 ### Client Summary
 
-Customers can now pay by card or PayPal in a test environment, and we
-checked what happens when a payment doesn't go through: the order is
-clearly marked as failed instead of sitting in limbo, and the item isn't
-held hostage in your inventory. Order confirmation emails are verified to
-actually arrive, not just assumed to work. Before go-live, we just need to
-switch from test to real payment credentials — that checklist is ready to
-go.
+Customers can pay by card or PayPal, and I specifically tested what happens
+when a payment fails instead of just the happy path: the order gets marked
+as failed, not stuck in limbo, and the item isn't held hostage in your
+inventory. I also confirmed the order confirmation email actually lands in
+an inbox — this is still on test credentials, so the last step before
+go-live is switching to real payment credentials, and that checklist is
+ready.
 
 ### AI Usage
 
@@ -187,15 +187,16 @@ accepted, not taken on faith.
 
 ### Clarification Questions
 
-1. Was the screen-reader complaint about one specific flow (e.g. checkout)
-   or the whole site — is there a ticket or the original complainant we
-   could ask directly, to confirm we fixed the thing they actually hit?
-2. Is there an existing brand color palette we need to stay within? The
-   contrast fix changed the visible shade of prices and sale badges, and a
-   brand guideline could change which exact color is acceptable.
-3. Beyond basic traffic, does the client want conversion/attribution
-   tracking (e.g. for paid ads), which would mean GA4 alone isn't enough
-   and a conversion pixel or enhanced e-commerce tracking is also expected?
+1. Was the screen-reader complaint about one specific flow, like checkout,
+   or the site in general? If there's a ticket or a way to ask the person
+   who reported it, I'd like to confirm the fix actually covers what they
+   hit.
+2. Is there a brand color palette I need to respect? The contrast fix
+   changed how dark the prices and sale badges render, and a brand
+   guideline could mean a different shade is the right one.
+3. Does the client need conversion/ad-attribution tracking, not just
+   traffic numbers? GA4 alone doesn't cover that — it would need a
+   conversion pixel or enhanced e-commerce tracking on top.
 
 ### Blocker Handling
 
@@ -218,13 +219,13 @@ what they were doing when it failed, within 2 business days.
 
 ### Client Summary
 
-Your site works with a screen reader now: the "skip to content" link that
-was going nowhere (on every page, including the cart and checkout) now
-works, and product prices that were too faint to read clearly are now
-clearly visible. We ran a full audit, not just that one complaint, and
-prioritized what actually affects a real visitor over mere audit-score
-cosmetics. Google Analytics is live, so you can see how many people visit
-and what they do, and your own visits as the site owner won't skew the
+Your site now works properly with a screen reader: the "skip to content"
+link that went nowhere on every single page — including cart and checkout,
+which turned out to need a separate fix — actually works now. Prices and
+sale badges that were too faint to read are clearly visible. I didn't just
+chase the one complaint; I ran a full audit and prioritized what actually
+affects a real visitor, not score cosmetics. Google Analytics is live, and
+your own visits as the site owner are excluded so they don't skew the
 numbers.
 
 ### AI Usage
@@ -286,15 +287,15 @@ page, not accepted from the tool's wording alone.
 
 ### Clarification Questions
 
-1. Do the 3 upcoming client sites share the same theme and hosting stack
-   as Northline, or could any of them need a different theme/host that the
-   reusable base must also support out of the box?
-2. Who will actually deploy to staging/production day to day — does a
-   hosting/CI pipeline already exist, or is setting that up part of this
+1. Will the 3 upcoming sites use the same theme and hosting stack as
+   Northline, or should I assume one of them might need a different
+   theme/host that the reusable base still has to support?
+2. Who actually handles day-to-day deploys to staging/production — is
+   there a hosting/CI pipeline already, or is setting one up part of this
    engagement?
-3. Should the base ever seed shared starting content (e.g. common product
-   categories, standard pages), or is every future site's catalog and
-   content fully custom from zero?
+3. Should the base ever ship with shared starting content, like common
+   product categories or standard pages, or does every future site start
+   its catalog from zero?
 
 ### Blocker Handling
 
@@ -319,13 +320,13 @@ what we build now vs. later.
 
 ### Client Summary
 
-We built the parts of your site that aren't specific to "Northline" — the
-underlying setup, not the look — as a separate, reusable package. When the
-next 3 stores come along, that package drops in as a starting point
-instead of rebuilding the same groundwork from scratch each time, which
-should meaningfully cut down delivery time on those projects. We also wrote
-down exactly how changes move from a developer's machine, to a review copy
-you can check before anything goes live, to the real site.
+I pulled the parts of your site that aren't specific to "Northline" — the
+underlying setup, not the look — into a separate, reusable package. When
+the next 3 stores come along, that package drops in as a starting point
+instead of rebuilding the same groundwork each time, which should cut down
+delivery time on those projects noticeably. I also documented exactly how
+changes move from a developer's machine, to a review copy you get to check
+before anything goes live, to the real site.
 
 ### AI Usage
 
